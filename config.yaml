@@ -1,0 +1,35 @@
+# ===== SIRF YE FILE BADALNI HAI =====
+
+channel_name: "Agar Magar Zuppu"
+
+# Channel kis baare mein hai
+niche: "'Agar aisa hota to kya hota?' wale mazedaar sawaal (science, space, sharir, itihaas, roz ki zindagi), jinka jawab Zuppu robot (Hindi mein hamesha ज़ुप्पू) khud us duniya mein jaakar chhoti kahani ke roop mein dikhata hai. Darshak: 13 se 35 saal ke Hindi bolne wale"
+
+# Character ka English description. Har image mein yahi jaata hai, taaki character same dikhe.
+character: "Zuppu, a small round turquoise robot with one antenna, big amber eyes and a red checked scarf"
+
+# Images ka style (English). Cartoon style rakhna behtar hai.
+art_style: "colorful 3D cartoon illustration, warm cinematic light, rich detail, no text, no letters"
+
+# Script ka tone
+tone: "bolchaal wali Hindi, jaise dost bata raha ho, halki comedy, har video mein ek sachchi aur chaunkane wali baat, end mein twist"
+
+# Har video inme se ek alag format leta hai, taaki videos ek jaise na lagein
+formats:
+  - "'Agar aisa hota to?' space ya Earth ke baare mein (jaise: agar Chand gayab ho jaye)"
+  - "'Agar aisa hota to?' insaan ke sharir ke baare mein (jaise: agar hum kabhi na soyein)"
+  - "Zuppu time travel karke kisi purane zamane ki roz ki zindagi dekhta hai"
+  - "roz ki kisi cheez ke peeche ka science, Zuppu ki galti se samajh aata hai"
+  - "jaanwaron ki ek ajeeb par sachchi kabiliyat, agar wo Zuppu ko mil jaye"
+  - "future mein ek din: Zuppu 100 saal baad ke India mein"
+  - "ek aam galatfehmi (myth) jise Zuppu mazedaar tareeke se todta hai"
+
+scenes: 6                # 5 se 7 theek hai
+voice: "Puck"            # doosri: Kore, Charon, Leda, Zephyr, Fenrir
+voice_style: "energetic, playful Hindi storyteller, natural pace"
+use_google_trends: true  # India ke trending topics se idea lena
+
+post_to: [youtube, instagram]
+youtube_category: "27"   # 24 Entertainment, 23 Comedy, 27 Education
+ai_label: true           # AI disclosure. Ise true hi rakhein.
+made_for_kids: false     # Agar videos khaas taur par bachchon ke liye hain to true karein

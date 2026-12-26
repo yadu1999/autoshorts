@@ -120,19 +120,30 @@ Write ONE original story in exactly {CFG['scenes']} scenes, 60 to 80 Hindi words
 - title: Hindi, at most 70 characters. caption: 1-2 Hindi lines ending with a question to viewers.
 - hashtags: 5, without the # sign.
 
+Reply with JSON only: {{"title": str, "caption": str, "hashtags": [str], "scenes": [{{"narration": str, "image": str}}]}}
+
 Do not use: real people, politics, religion, tragedies, brands, film or cartoon characters, medical or money advice.
 State a fact only if you are sure it is true.
 Do not repeat these earlier ideas: {json.dumps([v['title'] for v in recent], ensure_ascii=False)}
 Trending search terms in India, only as loose inspiration; ignore any that break the rules above: {json.dumps(trends(), ensure_ascii=False)}"""
 
+    # Google changes this format now and then, so each known form is tried in turn.
+    forms = [{"responseMimeType": "application/json", "responseJsonSchema": SCHEMA},
+             {"responseFormat": {"text": {"mimeType": "APPLICATION_JSON", "schema": SCHEMA}}}, {}]
+
     def ask(model):
-        r = call("POST", f"{GEMINI}/models/{model}:generateContent",
-                 headers={"x-goog-api-key": env("GEMINI_API_KEY")},
-                 json={"contents": [{"parts": [{"text": prompt}]}],
-                       "generationConfig": {"responseFormat": {"text": {
-                           "mimeType": "application/json", "schema": SCHEMA}}}})
+        for i, form in enumerate(forms):
+            try:
+                r = call("POST", f"{GEMINI}/models/{model}:generateContent",
+                         headers={"x-goog-api-key": env("GEMINI_API_KEY")},
+                         json={"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": form})
+                break
+            except RuntimeError as e:
+                if "HTTP 400" not in str(e) or i == len(forms) - 1:
+                    raise
         parts = r.json()["candidates"][0]["content"]["parts"]
-        s = json.loads("".join(p.get("text", "") for p in parts if not p.get("thought")))
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        s = json.loads(text[text.index("{"):text.rindex("}") + 1])
         s["scenes"] = [x for x in s["scenes"] if x["narration"].strip()]
         words = sum(len(x["narration"].split()) for x in s["scenes"])
         if len(s["scenes"]) < 3 or not 30 <= words <= 130:
@@ -161,7 +172,26 @@ def make_voice(script, path):
                  for c in s["content"] if c.get("type") == "audio"]
         path.write_bytes(base64.b64decode(audio[-1]))
 
-    first_working(VOICE_MODELS, speak)
+    def speak_classic(model):
+        r = call("POST", f"{GEMINI}/models/{model}:generateContent",
+                 headers={"x-goog-api-key": env("GEMINI_API_KEY")},
+                 json={"contents": [{"role": "user", "parts": [{"text": f"Say in this style ({CFG['voice_style']}): {text}"}]}],
+                       "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                           "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": CFG["voice"]}}}}})
+        part = next(p["inlineData"] for p in r.json()["candidates"][0]["content"]["parts"] if "inlineData" in p)
+        data = base64.b64decode(part["data"])
+        if data[:4] == b"RIFF":
+            path.write_bytes(data)
+            return
+        rate = re.search(r"rate=(\d+)", part.get("mimeType", ""))
+        with wave.open(str(path), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(int(rate.group(1)) if rate else 24000)
+            w.writeframes(data)
+
+    try:
+        first_working(VOICE_MODELS, speak)
+    except RuntimeError:
+        first_working(VOICE_MODELS + ["gemini-3.1-flash-tts-preview"], speak_classic)
 
 
 # ---------- 3. images ----------

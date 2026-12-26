@@ -16,15 +16,18 @@ tone: "bolchaal wali Hindi, jaise dost bata raha ho, halki comedy, har video mei
 
 # Har video inme se ek alag format leta hai, taaki videos ek jaise na lagein
 formats:
-  - "'Agar aisa hota to?' space ya Earth ke baare mein (jaise: agar Chand gayab ho jaye)"
-  - "'Agar aisa hota to?' insaan ke sharir ke baare mein (jaise: agar hum kabhi na soyein)"
-  - "Zuppu time travel karke kisi purane zamane ki roz ki zindagi dekhta hai"
-  - "roz ki kisi cheez ke peeche ka science, Zuppu ki galti se samajh aata hai"
-  - "jaanwaron ki ek ajeeb par sachchi kabiliyat, agar wo Zuppu ko mil jaye"
-  - "future mein ek din: Zuppu 100 saal baad ke India mein"
-  - "ek aam galatfehmi (myth) jise Zuppu mazedaar tareeke se todta hai"
+  - "bada space sawaal (jaise: agar Chand, Suraj ya gravity gayab ho jaye)"
+  - "insaan ke sharir ka bada sawaal (jaise: agar hum kabhi na soyein, agar khoon ruk jaye)"
+  - "dinosaur ya kisi khoye hue jaanwar ki wapsi: agar wo aaj India mein aa jaye"
+  - "Earth ka bada badlaav (jaise: agar saara samundar sookh jaye, agar Earth ruk jaye)"
+  - "poori duniya se ek cheez ek din ke liye gayab (bijli, internet, neend, awaaz)"
+  - "time travel: Zuppu itihaas ke kisi hairaan karne wale pal ki roz ki zindagi mein"
+  - "ek aam galatfehmi (myth) jis par lagbhag sab yakeen karte hain"
 
-scenes: 6                # 5 se 7 theek hai
+# Video ki lambai. Ek video pehli line se banta hai, agla doosri se, phir wapas pehli.
+lengths:
+  - {scenes: 16, words: [130, 155]}   # lagbhag 50-60 second
+  - {scenes: 9, words: [60, 80]}      # lagbhag 25-30 second
 voice: "Puck"            # doosri: Kore, Charon, Leda, Zephyr, Fenrir
 voice_style: "energetic, playful Hindi storyteller, natural pace"
 use_google_trends: true  # India ke trending topics se idea lena

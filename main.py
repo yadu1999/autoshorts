@@ -106,15 +106,19 @@ def write_script(videos):
     recent = videos[-40:]
     used = [v.get("format") for v in videos[-3:]]
     fmt = random.choice([f for f in CFG["formats"] if f not in used] or CFG["formats"])
+    size = CFG["lengths"][len(videos) % len(CFG["lengths"])]
+    low, high, scenes = size["words"][0], size["words"][1], size["scenes"]
     prompt = f"""You write short vertical videos for the Hindi channel "{CFG['channel_name']}".
 Niche: {CFG['niche']}
 Main character: {CFG['character']}
 Tone: {CFG['tone']}
 Format for today: {fmt}
 
-Write ONE original story in exactly {CFG['scenes']} scenes, 60 to 80 Hindi words in total (about 30 seconds).
-- Scene 1 is a hook of at most 9 words that makes people stop scrolling.
-- Every scene moves the story forward. The last scene has a twist that connects back to scene 1.
+Write ONE original story in exactly {scenes} scenes, {low} to {high} Hindi words in total. Each scene is one short line of about {round((low + high) / 2 / scenes)} words, because the picture changes with every line.
+- Scene 1 is a hook of at most 9 words: one huge, simple, surprising question that anyone in India would want answered. No greeting, no introduction.
+- Scene 2 raises the stakes at once. Hold back the most surprising answer until near the end.
+- Neighbouring scenes must look clearly different: change the place, the distance or the action.
+- Every scene moves the story forward. The last scene has a twist whose words lead straight back into scene 1, so the video loops.
 - narration: spoken Hindi in Devanagari script only, no emojis, no stage directions.
 - image: English description of what is seen, with the subject in the centre of the frame. Write "the character" for the main character and do not describe its looks. Never put screens, holograms, signs, charts, labels or writing in an image.
 - title: Hindi, at most 70 characters. caption: 1-2 Hindi lines ending with a question to viewers.
@@ -146,7 +150,7 @@ Trending search terms in India, only as loose inspiration; ignore any that break
         s = json.loads(text[text.index("{"):text.rindex("}") + 1])
         s["scenes"] = [x for x in s["scenes"] if x["narration"].strip()]
         words = sum(len(x["narration"].split()) for x in s["scenes"])
-        if len(s["scenes"]) < 3 or not 30 <= words <= 130:
+        if len(s["scenes"]) < scenes - 3 or not low * 0.7 <= words <= high * 1.3:
             raise ValueError(f"script theek nahi ({len(s['scenes'])} scenes, {words} words)")
         return s
 
@@ -218,11 +222,12 @@ def scene_cuts(voice, scenes, total):
     pauses = [(a + b) / 2 for a, b in zip(starts, ends) if a > 0.3 and b < total - 0.3]
     size = [len(s["narration"]) for s in scenes]
     cuts, done = [], 0
+    reach = min(1.6, 0.35 * total / len(scenes))
     for n in size[:-1]:
         done += n
         guess = total * done / sum(size)
-        floor = (cuts[-1] if cuts else 0) + 0.8
-        near = [p for p in pauses if abs(p - guess) < 1.6 and p > floor]
+        floor = (cuts[-1] if cuts else 0) + 0.6
+        near = [p for p in pauses if abs(p - guess) < reach and p > floor]
         cuts.append(min(near, key=lambda p: abs(p - guess)) if near else max(guess, floor))
     return cuts + [total]
 

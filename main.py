@@ -116,14 +116,14 @@ Write ONE original story in exactly {CFG['scenes']} scenes, 60 to 80 Hindi words
 - Scene 1 is a hook of at most 9 words that makes people stop scrolling.
 - Every scene moves the story forward. The last scene has a twist that connects back to scene 1.
 - narration: spoken Hindi in Devanagari script only, no emojis, no stage directions.
-- image: English description of what is seen, with the subject in the centre of the frame. Write "the character" for the main character.
+- image: English description of what is seen, with the subject in the centre of the frame. Write "the character" for the main character and do not describe its looks. Never put screens, holograms, signs, charts, labels or writing in an image.
 - title: Hindi, at most 70 characters. caption: 1-2 Hindi lines ending with a question to viewers.
 - hashtags: 5, without the # sign.
 
 Reply with JSON only: {{"title": str, "caption": str, "hashtags": [str], "scenes": [{{"narration": str, "image": str}}]}}
 
 Do not use: real people, politics, religion, tragedies, brands, film or cartoon characters, medical or money advice.
-State a fact only if you are sure it is true.
+State a fact only if it is well established and found in school textbooks. Never give a percentage, a statistic or a study result. When something is imagined, make clear it is imagined.
 Do not repeat these earlier ideas: {json.dumps([v['title'] for v in recent], ensure_ascii=False)}
 Trending search terms in India, only as loose inspiration; ignore any that break the rules above: {json.dumps(trends(), ensure_ascii=False)}"""
 

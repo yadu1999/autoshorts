@@ -32,7 +32,7 @@ voice: "Puck"            # doosri: Kore, Charon, Leda, Zephyr, Fenrir
 voice_style: "energetic, playful Hindi storyteller, natural pace"
 use_google_trends: true  # India ke trending topics se idea lena
 
-post_to: [youtube]        # Instagram judne ke baad: [youtube, instagram]
+post_to: [youtube, instagram]
 youtube_category: "27"   # 24 Entertainment, 23 Comedy, 27 Education
 ai_label: true           # AI disclosure. Ise true hi rakhein.
 made_for_kids: false     # Agar videos khaas taur par bachchon ke liye hain to true karein

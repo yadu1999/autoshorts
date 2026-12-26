@@ -165,13 +165,13 @@ def make_voice(script, path):
 
 
 # ---------- 3. images ----------
-def make_image(description, path, seed):
+def make_image(description, path):
     desc = re.sub(r"\bthe character\b", CFG["character"], description, flags=re.I)
     prompt = f"{desc}. {CFG['art_style']}. Subject centered, vertical composition."[:2040]
     url = (f"https://api.cloudflare.com/client/v4/accounts/{env('CLOUDFLARE_ACCOUNT_ID')}"
            "/ai/run/@cf/black-forest-labs/flux-1-schnell")
     r = call("POST", url, headers={"Authorization": f"Bearer {env('CLOUDFLARE_API_TOKEN')}"},
-             json={"prompt": prompt, "steps": 6, "seed": seed})
+             json={"prompt": prompt, "steps": 6})
     path.write_bytes(base64.b64decode(r.json()["result"]["image"]))
 
 
@@ -391,10 +391,10 @@ def make(demo=False):
     voice = OUT / "voice.wav"
     demo_voice(script, voice) if demo else make_voice(script, voice)
     print("3/4 Images")
-    images, seed = [], random.randint(1, 10**6)
+    images = []
     for i, s in enumerate(script["scenes"]):
         img = OUT / f"scene{i + 1}.{'png' if demo else 'jpg'}"
-        demo_image(i, img) if demo else make_image(s["image"], img, seed)
+        demo_image(i, img) if demo else make_image(s["image"], img)
         images.append(img)
     print("4/4 Video")
     render(script, images, voice, OUT / "video.mp4")
@@ -409,7 +409,7 @@ def check():
 
     def cloudflare():
         OUT.mkdir(exist_ok=True)
-        make_image("the character waving", OUT / "check.jpg", 1)
+        make_image("the character waving", OUT / "check.jpg")
 
     def buffer_ok():
         missing = [s for s in CFG["post_to"] if s not in buffer_channels()]
